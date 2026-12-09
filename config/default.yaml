@@ -1,0 +1,58 @@
+# Hornet defense - runtime configuration
+depth_mode: mono            # mono | stereo  (see README "One camera or two?")
+
+camera:
+  size: [1536, 864]         # IMX708 120 fps mode
+  fps: 120
+  exposure_us: 1500         # short exposure = no motion blur
+  hfov_deg: 66              # Camera Module 3 standard lens; ignored when stereo calib is used
+  mono_intrinsics: null     # optional calib/mono.npz with K (from scripts/calibrate_stereo.py --mono)
+
+stereo:
+  calibration: calib/stereo.npz
+  d_min: 40                 # disparity search range (px) -> depth range
+  d_max: 450
+
+detector:
+  backend: hailo            # hailo | ultralytics
+  hef: models/hornet_yolov8n_h8l.hef
+  weights: models/best.pt   # for backend: ultralytics
+  conf: 0.4
+
+tracker:
+  accel_sigma: 3.0
+  n_init: 3
+  max_misses: 5
+
+laser:
+  rig: calib/laser_rig.npz  # from scripts/calibrate_laser.py (gain/offset in servo microseconds)
+  steering: log             # pi_pwm (servos on GPIO18/19) | galvo | log (dry run)
+  laser: log                # gpio | log (dry run)
+  gpio_pin: 17              # -> 555 one-shot trigger (docs/turret.md)
+  align_pin: 27             # class-2 alignment diode, used by scripts/calibrate_laser.py
+  max_pulse_s: 0.05         # software limit; the 555 enforces the real one
+  servo:
+    freq_hz: 333            # digital servos; 50 for analog ones
+    limits_us: [[900, 2100], [900, 2100]]
+    rate_deg_s: 500         # MEASURE on your servos (beam deg/s)
+    tau_s: 0.015
+
+fire:
+  target_class: 0           # vespa_velutina - NEVER target vespa_crabro (native) or bees
+  min_class_prob: 0.85
+  min_hits: 6
+  max_pos_sigma_m: 0.004
+  max_speed_mps: 1.5
+  min_range_m: 0.15
+  max_range_m: 0.9
+  pulse_s: 0.03
+  cooldown_s: 0.25
+  latency_s: 0.04           # capture -> beam on. MEASURE it (docs/turret.md, "timing")
+  steer_lead_s: 0.045       # capture -> PWM update + servo lag + half frame. MEASURE it.
+  max_aim_error_deg: 0.5    # fire only when the servo model says we are on target
+  bystander_margin_m: 0.03
+  ground_z_m: 0.6
+  forbidden_zones_px: []    # e.g. hive entrance / landing board polygon in image pixels:
+                            # [[[600, 700], [940, 700], [940, 864], [600, 864]]]
+
+log_dir: runs

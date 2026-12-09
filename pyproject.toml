@@ -1,0 +1,18 @@
+[project]
+name = "hornet_defense"
+version = "0.1.0"
+description = "Vision-guided laser defense of beehives against Vespa velutina (Raspberry Pi 5 + Hailo-8L)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "pyyaml", "opencv-python-headless"]
+
+[project.optional-dependencies]
+pi = ["picamera2", "gpiozero"]  # hailo_platform comes from `apt install hailo-all`
+train = ["ultralytics"]
+cad = ["cadquery", "trimesh", "matplotlib"]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["hornet_defense"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
